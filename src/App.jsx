@@ -14,7 +14,14 @@ import AppLayout from './components/AppLayout';
 
 export default function App() {
   const [activeTab , setActiveTab] = useState('overview');
-  const [accentColor, setAccentColor] = useState('sky');
+const [accentColor, setAccentColor] = useState(() => {
+  return localStorage.getItem('cashflow_accent') || 'sky';
+});
+
+useEffect(() => {
+  localStorage.setItem('cashflow_accent', accentColor);
+}, [accentColor]);
+
   const containerRef = useRef(null);
   const [authOpen, setAuthOpen] = useState(false);
   const [user, setUser] = useState(null);

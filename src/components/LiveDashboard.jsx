@@ -5,7 +5,15 @@ import {supabase} from '../lib/supabase';
 import CashFlowChart from './CashFlowChart';
 import SettingsView from './SettingsView';
 
-export default function LiveDashboard({user, activeTab = overview, setActiveTab, accentColor = 'sky', setAccentColor}) {
+export default function LiveDashboard({user, activeTab = 'overview', setActiveTab, accentColor = 'sky', setAccentColor}) {
+const [currency, setCurrency] = useState(() => {
+  return localStorage.getItem('cashflow_currency') || 'USD';
+});
+
+useEffect(() => {
+  localStorage.setItem('cashflow_currency', currency);
+}, [currency]);
+
 const [hideBalances, setHideBalances] = useState(false);
 const [spendingAlert, setSpendingAlert] = useState(true);
 
@@ -48,7 +56,7 @@ useEffect(() => {
   const [justAdded, setJustAdded] = useState(false);
   const [type, setType] = useState('income')
   const [filter, setFilter] = useState('all')
-  const [currency, setCurrency] = useState('$')
+
 
   const totalIncome = transactions
     .filter((transaction) => transaction.type === 'income')
@@ -192,6 +200,21 @@ const handleExportCSV = () => {
       </div>
     );
   }
+const themeStyles = {
+  sky: {
+    primaryBtn: 'bg-sky-500 hover:bg-sky-400 text-slate-950',
+    filterPill: 'bg-sky-500',
+  },
+  emerald: {
+    primaryBtn: 'bg-emerald-500 hover:bg-emerald-400 text-slate-950',
+    filterPill: 'bg-emerald-500',
+  },
+  violet: {
+    primaryBtn: 'bg-violet-500 hover:bg-violet-400 text-white',
+    filterPill: 'bg-violet-500',
+  },
+};
+const currentTheme = themeStyles[accentColor] || themeStyles.sky;
 
   return (
     <section id="demo" className="max-w-5xl mx-auto px-6 py-6">
@@ -281,8 +304,10 @@ const handleExportCSV = () => {
           whileTap={{ scale: 0.94 }}
           className={`flex items-center justify-center gap-2 font-bold px-5 py-3 rounded-xl text-slate-950 cursor-pointer transition-colors duration-300 
             ${justAdded
-              ? 'bg-emerald-500 shadow-lg shadow-emerald-500/40'
-              : 'bg-cyan-500 hover:bg-cyan-400'
+  ? 'bg-emerald-500 shadow-lg shadow-emerald-500/40'
+  : currentTheme.primaryBtn
+}
+
           }`}
         >
           {justAdded ? (
@@ -305,7 +330,8 @@ const handleExportCSV = () => {
           > <span className="relative z-10">
             {option}
              </span>
-             {filter === option &&(<motion.span layoutId="activeFilter" transition={{ type: 'spring', stiffness: 380, damping:30}} className="block absolute inset-0 bg-cyan-500 rounded-lg z-0" style={{backgoundColor: '#0ea5e9'}}/>)}
+             {filter === option &&(<motion.span layoutId="activeFilter" transition={{ type: 'spring', stiffness: 380, damping:30}} className={`block absolute inset-0 ${currentTheme.filterPill} rounded-lg z-0`}
+ style={{backgoundColor: '#0ea5e9'}}/>)}
             
           </button>
         ))}<button
