@@ -2,6 +2,8 @@ import { useState, useEffect } from 'react'
 import { ArrowUpRight, ArrowDownRight, Wallet, Trash2, Plus, Check } from 'lucide-react'
 import { motion, AnimatePresence } from 'motion/react';
 import {supabase} from '../lib/supabase';
+import CashFlowChart from './CashFlowChart';
+
 export default function LiveDashboard({user}) {
   const [transactions, setTransactions] = useState([
     { id: 1, text: 'Monthly Salary', amount: 3200, type: 'income' },
@@ -97,6 +99,30 @@ if (user && supabase) {
      }
     setTransactions(transactions.filter((transaction) => transaction.id !== id))
   }
+const handleExportCSV = () => {
+  if (!transactions || transactions.length === 0) return;
+
+  const headers = ['Data,Descricao,Tipo,Valor'];
+  const rows = transactions.map((t) => {
+    const date = t.created_at ? new Date(t.created_at).toLocaleDateString('pt-BR') : 'Hoje';
+    const desc = `"${String(t.description || '').replace(/"/g, '""')}"`;
+    const type = t.type === 'income' ? 'Income' : 'Expense';
+    const amount = Number(t.amount || 0).toFixed(2);
+    return `${date},${desc},${type},${amount}`;
+  });
+
+  const csvContent = '\uFEFF' + [headers, ...rows].join('\n');
+  const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+
+  const link = document.createElement('a');
+  link.href = url;
+  link.setAttribute('download', `cashflow-extrato-${new Date().toISOString().slice(0, 10)}.csv`);
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  URL.revokeObjectURL(url);
+};
 
   return (
     <section id="demo" className="max-w-5xl mx-auto px-6 py-24">
@@ -213,7 +239,14 @@ if (user && supabase) {
              {filter === option &&(<motion.span layoutId="activeFilter" transition={{ type: 'spring', stiffness: 380, damping:30}} className="block absolute inset-0 bg-cyan-500 rounded-lg z-0" style={{backgoundColor: '#0ea5e9'}}/>)}
             
           </button>
-        ))}
+        ))}<button
+  type="button"
+  onClick={handleExportCSV}
+  className="px-3.5 py-2 rounded-xl text-xs font-semibold bg-white/10 hover:bg-white/20 text-white border border-white/10 transition-all cursor-pointer"
+>
+  Exportar CSV
+</button>
+
       </div>
 
 
@@ -239,6 +272,7 @@ if (user && supabase) {
           </motion.div>
         ))}
         </AnimatePresence>
+       <CashFlowChart income={totalIncome} expense={totalExpenses} symbol={currency} />
       </div>
     </section>
   )

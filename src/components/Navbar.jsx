@@ -41,37 +41,38 @@ export default function Navbar ({onOpenAuth, user}) {
   </a>
 ))}
                 </nav>
-<div className="flex items-center gap-3">
-  {user ? (
-    <>
-      <span className="hidden sm:inline text-xs text-slate-300 truncate max-w-[160px]">
-        {user.email}
-      </span>
-      <button
-        type="button"
-        onClick={() => supabase?.auth.signOut()}
-        className="px-3.5 py-2 rounded-lg text-sm font-medium border border-white/15 bg-white/5 text-slate-200 hover:bg-white/10 transition-colors cursor-pointer"
-      >
-        Sign Out
-      </button>
-    </>
-  ) : (
-    <>
-      {/* mantenha aqui os dois botões Sign In e Get Started que já existem nas linhas 45 a 51 */}
-    </>
-  )}
-</div>                 
-                             
-                             <div className="flex items-center gap-3">
-
-                        <button onClick={() => onOpenAuth('signin')} className="text-sm text-slate-300 hover:text-white px-3 py-2 cursor-pointer">
-                        Sign In
-                        </button>
-                    <button onClick={() => onOpenAuth('signup')} className="text-sm font-semibold bg-sky-500 hover:bg-sky-400 text-slate-950 px-4 py-2 rounded-lg cursor-pointer transition">
-                        Get Started
-                    </button>
-                    </div>
+                <div className="flex items-center gap-3">
+                    {user ? (
+                        <>
+                            <span className="hidden sm:inline text-xs text-slate-300 truncate max-w-[160px]">
+                                {user.email}
+                            </span>
+                            <button
+                                type="button"
+                                onClick={() => supabase?.auth.signOut()}
+                                className="px-3.5 py-2 rounded-lg text-sm font-medium border border-white/15 bg-white/5 text-slate-200 hover:bg-white/10 transition-colors cursor-pointer"
+                            >
+                                Sign Out
+                            </button>
+                        </>
+                    ) : (
+                        <>
+                            <button
+                            onClick={() => onOpenAuth('signin')}
+                                className="text-sm text-slate-300 hover:text-white transition-colors"
+                            >
+                                Sign In
+                            </button>
+                            <button
+                                onClick={() => onOpenAuth('signup')}
+                                className="px-4 py-2 rounded-lg text-sm font-semibold bg-sky-500 hover:bg-sky-400 text-slate-950 transition-colors"
+                            >
+                                Get Started
+                            </button>
+                        </>
+                    )}
+                </div>
             </div>
         </header>
     );
-}
+}                 
