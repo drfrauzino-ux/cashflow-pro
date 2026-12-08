@@ -12,7 +12,14 @@ const [currency, setCurrency] = useState(() => {
 
 useEffect(() => {
   localStorage.setItem('cashflow_currency', currency);
-}, [currency]);
+}, [currency]);const currencySymbols = {
+  USD: '$',
+  EUR: '€',
+  GBP: '£',
+  BRL: 'R$',
+};
+const symbol = currencySymbols[currency] || '$';
+
 
 const [hideBalances, setHideBalances] = useState(false);
 const [spendingAlert, setSpendingAlert] = useState(true);
@@ -208,9 +215,9 @@ const themeStyles = {
     primaryBtn: 'bg-sky-500 hover:bg-sky-400 text-slate-950',
     filterPill: 'bg-sky-500',
   },
-  emerald: {
-    primaryBtn: 'bg-emerald-500 hover:bg-emerald-400 text-slate-950',
-    filterPill: 'bg-emerald-500',
+  amber: {
+    primaryBtn: 'bg-amber-500 hover:bg-amber-400 text-slate-950',
+    filterPill: 'bg-amber-500',
   },
   violet: {
     primaryBtn: 'bg-violet-500 hover:bg-violet-400 text-white',

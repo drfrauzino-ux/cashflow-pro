@@ -20,9 +20,9 @@ export default function SettingsView({
   ];
 
   const accents = [
-    { id: 'sky', label: 'Azul Céu', dot: 'bg-sky-400' },
-    { id: 'emerald', label: 'Esmeralda', dot: 'bg-emerald-400' },
-    { id: 'violet', label: 'Violeta', dot: 'bg-violet-400' },
+    { id: 'sky', label: 'Sky Blue', dot: 'bg-sky-400' },
+    { id: 'amber', label: 'Amber', dot: 'bg-amber-400' },
+    { id: 'violet', label: 'Violet', dot: 'bg-violet-400' },
   ];
 
   return (

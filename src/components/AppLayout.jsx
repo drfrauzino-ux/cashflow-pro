@@ -17,7 +17,7 @@ export default function AppLayout({ user, activeTab, setActiveTab, accentColor =
   };
 const activeNavStyles = {
   sky: 'bg-sky-500/15 text-sky-400 border border-sky-400/30 shadow-sm',
-  emerald: 'bg-emerald-500/15 text-emerald-400 border border-emerald-400/30 shadow-sm',
+  amber: 'bg-amber-500/15 text-amber-400 border border-amber-400/30 shadow-sm',
   violet: 'bg-violet-500/15 text-violet-400 border border-violet-400/30 shadow-sm',
 };
 
