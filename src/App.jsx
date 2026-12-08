@@ -14,6 +14,7 @@ import AppLayout from './components/AppLayout';
 
 export default function App() {
   const [activeTab , setActiveTab] = useState('overview');
+  const [accentColor, setAccentColor] = useState('sky');
   const containerRef = useRef(null);
   const [authOpen, setAuthOpen] = useState(false);
   const [user, setUser] = useState(null);
@@ -73,13 +74,25 @@ export default function App() {
       </div>
     );
   }
-if (user){
+if (user) {
   return (
-    <AppLayout user={user} activeTab={activeTab} setActiveTab={setActiveTab}>
-      <LiveDashboard user={user} activeTab={activeTab} setActiveTab={setActiveTab} />
+    <AppLayout
+      user={user}
+      activeTab={activeTab}
+      setActiveTab={setActiveTab}
+      accentColor={accentColor}
+    >
+      <LiveDashboard
+        user={user}
+        activeTab={activeTab}
+        setActiveTab={setActiveTab}
+        accentColor={accentColor}
+        setAccentColor={setAccentColor}
+      />
     </AppLayout>
-  )
+  );
 }
+
   return (
     <div ref={containerRef} className="min-h-screen bg-slate-950 text-white">
       <Navbar onOpenAuth={handleOpenAuth} user={user} />

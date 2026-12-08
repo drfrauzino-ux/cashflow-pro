@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { supabase } from '../lib/supabase';
 
-export default function AppLayout({ user, activeTab, setActiveTab, children }) {
+export default function AppLayout({ user, activeTab, setActiveTab, accentColor = 'sky', children }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const navItems = [
