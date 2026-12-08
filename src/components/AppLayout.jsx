@@ -15,6 +15,11 @@ export default function AppLayout({ user, activeTab, setActiveTab, accentColor =
     setActiveTab(id);
     setMobileMenuOpen(false);
   };
+const activeNavStyles = {
+  sky: 'bg-sky-500/15 text-sky-400 border border-sky-400/30 shadow-sm',
+  emerald: 'bg-emerald-500/15 text-emerald-400 border border-emerald-400/30 shadow-sm',
+  violet: 'bg-violet-500/15 text-violet-400 border border-violet-400/30 shadow-sm',
+};
 
   return (
     <div className="min-h-screen bg-slate-950 text-white flex flex-col md:flex-row">
@@ -55,7 +60,7 @@ export default function AppLayout({ user, activeTab, setActiveTab, accentColor =
                 onClick={() => handleSelectTab(item.id)}
                 className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all cursor-pointer ${
                   isActive
-                    ? 'bg-sky-500/15 text-sky-400 border border-sky-400/30 shadow-sm'
+                    ? activeNavStyles[accentColor] || activeNavStyles.sky
                     : 'text-slate-400 hover:text-white hover:bg-white/5'
                 }`}
               >

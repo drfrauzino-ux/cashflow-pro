@@ -5,10 +5,10 @@ import {supabase} from '../lib/supabase';
 import CashFlowChart from './CashFlowChart';
 import SettingsView from './SettingsView';
 
-export default function LiveDashboard({user, activeTab = 'overview, setActiveTab'}) {
+export default function LiveDashboard({user, activeTab = overview, setActiveTab, accentColor = 'sky', setAccentColor}) {
 const [hideBalances, setHideBalances] = useState(false);
 const [spendingAlert, setSpendingAlert] = useState(true);
-const [accentColor, setAccentColor] = useState('sky');
+
 const [monthlyLimit, setMonthlyLimit] = useState(2000);
 
   const [transactions, setTransactions] = useState([
