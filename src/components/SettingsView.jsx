@@ -13,10 +13,10 @@ export default function SettingsView({
   setAccentColor,
 }) {
   const currencies = [
-    { symbol: '$', label: 'USD' },
-    { symbol: '€', label: 'EUR' },
-    { symbol: '£', label: 'GBP' },
-    { symbol: 'R$', label: 'BRL' },
+    { code: '$', label: 'USD' },
+    { code: '€', label: 'EUR' },
+    { code: '£', label: 'GBP' },
+    { code: 'R$', label: 'BRL' },
   ];
 
   const accents = [
@@ -80,12 +80,12 @@ export default function SettingsView({
             </div>
             <div className="grid grid-cols-4 bg-slate-950/80 p-1 rounded-xl border border-white/10 min-w-[220px]">
               {currencies.map((item) => {
-                const active = currency === item.symbol;
+                const active = currency === item.code;
                 return (
                   <button
-                    key={item.symbol}
+                    key={item.code}
                     type="button"
-                    onClick={() => setCurrency(item.symbol)}
+                    onClick={() => setCurrency(item.code)}
                     className={`relative py-1.5 text-xs font-semibold rounded-lg transition-colors cursor-pointer ${
                       active ? 'text-white' : 'text-slate-400 hover:text-slate-200'
                     }`}
