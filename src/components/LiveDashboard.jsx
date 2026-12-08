@@ -19,25 +19,23 @@ const [spendingAlert, setSpendingAlert] = useState(true);
 
 const [monthlyLimit, setMonthlyLimit] = useState(2000);
 
-  const [transactions, setTransactions] = useState([
-    { id: 1, text: 'Monthly Salary', amount: 3200, type: 'income' },
-    { id: 2, text: 'Cloud Hosting', amount: 45, type: 'expense' },
-  ])
-  const demoTransactions = [
-  { id: 1, text: 'Monthly Salary', amount: 3200, type: 'income' },
-  { id: 2, text: 'Cloud Hosting', amount: 45, type: 'expense' },
-];
+const [transactions, setTransactions] = useState([]);
+
 useEffect(() => {
   if (!user || !supabase) {
-    setTransactions(demoTransactions);
+    setTransactions([]);
     return;
   }
+
+  let isMounted = true;
 
   supabase
     .from('transactions')
     .select('*')
+    .eq('user_id', user.id)
     .order('created_at', { ascending: false })
     .then(({ data, error }) => {
+      if (!isMounted) return;
       if (!error && data) {
         setTransactions(
           data.map((row) => ({
@@ -49,7 +47,12 @@ useEffect(() => {
         );
       }
     });
+
+  return () => {
+    isMounted = false;
+  };
 }, [user]);
+
 
   const [description, setDescription] = useState('')
   const [amount, setAmount] = useState('')
