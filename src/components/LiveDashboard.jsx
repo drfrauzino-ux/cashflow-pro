@@ -4,11 +4,13 @@ import { motion, AnimatePresence } from 'motion/react';
 import {supabase} from '../lib/supabase';
 import CashFlowChart from './CashFlowChart';
 import SettingsView from './SettingsView';
-
+import { translations } from '../translations';
 export default function LiveDashboard({user, activeTab = 'overview', setActiveTab, accentColor = 'sky', setAccentColor}) {
 const [currency, setCurrency] = useState(() => {
-  return localStorage.getItem('cashflow_currency') || 'USD';
+  const saved = localStorage.getItem('cashflow_currency');
+  return ['$', '€', '£', 'R$'].includes(saved) ? saved : '$';
 });
+
 
 useEffect(() => {
   localStorage.setItem('cashflow_currency', currency);
@@ -18,7 +20,7 @@ useEffect(() => {
   GBP: '£',
   BRL: 'R$',
 };
-const symbol = currencySymbols[currency] || '$';
+const symbol = currencySymbols[currency] || currency;
 
 
 const [hideBalances, setHideBalances] = useState(false);
@@ -60,7 +62,8 @@ useEffect(() => {
   };
 }, [user]);
 
-
+const rates = { '$': 1, '€': 0.92, '£': 0.79, 'R$': 5.5 };
+const rate = rates[currency] || 1;
   const [description, setDescription] = useState('')
   const [amount, setAmount] = useState('')
   const [justAdded, setJustAdded] = useState(false);

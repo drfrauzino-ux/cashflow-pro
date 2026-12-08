@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { supabase } from '../lib/supabase';
-
+import { translations } from '../translations';
 export default function AppLayout({ user, activeTab, setActiveTab, accentColor = 'sky', children }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 

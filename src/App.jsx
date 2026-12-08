@@ -16,7 +16,15 @@ export default function App() {
   const [activeTab , setActiveTab] = useState('overview');
 const [accentColor, setAccentColor] = useState(() => {
   return localStorage.getItem('cashflow_accent') || 'sky';
-});
+  });
+    const [language, setLanguage] = useState(() => {
+    return localStorage.getItem('cashflow_lang') || 'en';
+  });
+
+  useEffect(() => {
+    localStorage.setItem('cashflow_lang', language);
+  }, [language]);
+
 
 useEffect(() => {
   localStorage.setItem('cashflow_accent', accentColor);

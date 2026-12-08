@@ -1,5 +1,6 @@
 import React from 'react';
 import { motion } from 'framer-motion';
+import { translations } from '../translations';
 
 export default function SettingsView({
   user,
@@ -11,39 +12,79 @@ export default function SettingsView({
   setSpendingAlert,
   accentColor,
   setAccentColor,
+  language = 'en',
+  setLanguage,
 }) {
+  const t = translations[language] || translations.en;
+
   const currencies = [
-    { code: '$', label: 'USD' },
-    { code: '€', label: 'EUR' },
-    { code: '£', label: 'GBP' },
-    { code: 'R$', label: 'BRL' },
+    { code: '$', label: '$' },
+    { code: '€', label: '€' },
+    { code: '£', label: '£' },
+    { code: 'R$', label: 'R$' },
   ];
 
   const accents = [
-    { id: 'sky', label: 'Sky Blue', dot: 'bg-sky-400' },
-    { id: 'amber', label: 'Amber', dot: 'bg-amber-400' },
-    { id: 'violet', label: 'Violet', dot: 'bg-violet-400' },
+    { id: 'sky', label: t.skyBlue, dot: 'bg-sky-400' },
+    { id: 'amber', label: t.amber, dot: 'bg-amber-400' },
+    { id: 'violet', label: t.violet, dot: 'bg-violet-400' },
+  ];
+
+  const languages = [
+    { code: 'en', label: 'English' },
+    { code: 'pt', label: 'Português' },
   ];
 
   return (
     <div className="max-w-2xl mx-auto space-y-8">
       <div>
-        <h2 className="text-2xl font-bold tracking-tight text-white">Configurações</h2>
-        <p className="text-sm text-slate-400 mt-1">
-          Personalize a aparência, privacidade e moeda padrão do seu workspace.
-        </p>
+        <h2 className="text-2xl font-bold tracking-tight text-white">{t.settingsTitle}</h2>
+        <p className="text-sm text-slate-400 mt-1">{t.settingsSubtitle}</p>
       </div>
 
-      {/* Grupo 1: Aparência e Cor de Destaque */}
+      {/* Group 1: Appearance, Language & Theme */}
       <section className="space-y-2.5">
         <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 px-1">
-          Aparência & Tema
+          {t.appearanceGroup}
         </p>
         <div className="rounded-2xl border border-white/10 bg-slate-900/70 backdrop-blur-xl divide-y divide-white/10 overflow-hidden">
+          {/* Language Switcher */}
           <div className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
-              <p className="text-sm font-medium text-white">Cor de Destaque</p>
-              <p className="text-xs text-slate-400">Define o realce visual dos controles ativos</p>
+              <p className="text-sm font-medium text-white">{t.languageLabel}</p>
+              <p className="text-xs text-slate-400">{t.languageDesc}</p>
+            </div>
+            <div className="grid grid-cols-2 bg-slate-950/80 p-1 rounded-xl border border-white/10 min-w-[200px]">
+              {languages.map((item) => {
+                const active = language === item.code;
+                return (
+                  <button
+                    key={item.code}
+                    type="button"
+                    onClick={() => setLanguage && setLanguage(item.code)}
+                    className={`relative py-1.5 text-xs font-semibold rounded-lg transition-colors cursor-pointer ${
+                      active ? 'text-white' : 'text-slate-400 hover:text-slate-200'
+                    }`}
+                  >
+                    {active && (
+                      <motion.span
+                        layoutId="cupertinoLangPill"
+                        transition={{ type: 'spring', stiffness: 450, damping: 34 }}
+                        className="absolute inset-0 rounded-lg bg-white/15 shadow-sm"
+                      />
+                    )}
+                    <span className="relative z-10">{item.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Accent Color */}
+          <div className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <p className="text-sm font-medium text-white">{t.accentLabel}</p>
+              <p className="text-xs text-slate-400">{t.accentDesc}</p>
             </div>
             <div className="flex items-center gap-2 bg-slate-950/80 p-1.5 rounded-xl border border-white/10">
               {accents.map((item) => {
@@ -72,13 +113,13 @@ export default function SettingsView({
             </div>
           </div>
 
-          {/* Controle Segmentado Estilo iOS para Moeda */}
+          {/* Default Currency (Symbols Only) */}
           <div className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
-              <p className="text-sm font-medium text-white">Moeda Padrão</p>
-              <p className="text-xs text-slate-400">Conversão automática em todo o painel</p>
+              <p className="text-sm font-medium text-white">{t.defaultCurrencyLabel}</p>
+              <p className="text-xs text-slate-400">{t.defaultCurrencyDesc}</p>
             </div>
-            <div className="grid grid-cols-4 bg-slate-950/80 p-1 rounded-xl border border-white/10 min-w-[220px]">
+            <div className="grid grid-cols-4 bg-slate-950/80 p-1 rounded-xl border border-white/10 min-w-[200px]">
               {currencies.map((item) => {
                 const active = currency === item.code;
                 return (
@@ -86,7 +127,7 @@ export default function SettingsView({
                     key={item.code}
                     type="button"
                     onClick={() => setCurrency(item.code)}
-                    className={`relative py-1.5 text-xs font-semibold rounded-lg transition-colors cursor-pointer ${
+                    className={`relative py-1.5 text-sm font-bold rounded-lg transition-colors cursor-pointer ${
                       active ? 'text-white' : 'text-slate-400 hover:text-slate-200'
                     }`}
                   >
@@ -106,24 +147,22 @@ export default function SettingsView({
         </div>
       </section>
 
-      {/* Grupo 2: Privacidade & Alertas com Switches Estilo iOS */}
+      {/* Group 2: Privacy & Notifications */}
       <section className="space-y-2.5">
         <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 px-1">
-          Privacidade & Notificações
+          {t.privacyGroup}
         </p>
         <div className="rounded-2xl border border-white/10 bg-slate-900/70 backdrop-blur-xl divide-y divide-white/10 overflow-hidden">
           <div className="p-4 flex items-center justify-between gap-4">
             <div>
-              <p className="text-sm font-medium text-white">Modo Privacidade (Ocultar Saldos)</p>
-              <p className="text-xs text-slate-400">
-                Substitui valores monetários por pontos na Visão Geral
-              </p>
+              <p className="text-sm font-medium text-white">{t.privacyModeLabel}</p>
+              <p className="text-xs text-slate-400">{t.privacyModeDesc}</p>
             </div>
             <button
               type="button"
               onClick={() => setHideBalances(!hideBalances)}
               className={`w-12 h-7 rounded-full p-1 transition-colors duration-300 cursor-pointer ${
-                hideBalances ? 'bg-emerald-500' : 'bg-slate-700'
+                hideBalances ? 'bg-sky-500' : 'bg-slate-700'
               }`}
             >
               <motion.div
@@ -138,16 +177,14 @@ export default function SettingsView({
 
           <div className="p-4 flex items-center justify-between gap-4">
             <div>
-              <p className="text-sm font-medium text-white">Alerta de Limite Mensal</p>
-              <p className="text-xs text-slate-400">
-                Destaca visualmente quando os gastos passam de 80% da meta
-              </p>
+              <p className="text-sm font-medium text-white">{t.limitAlertLabel}</p>
+              <p className="text-xs text-slate-400">{t.limitAlertDesc}</p>
             </div>
             <button
               type="button"
               onClick={() => setSpendingAlert(!spendingAlert)}
               className={`w-12 h-7 rounded-full p-1 transition-colors duration-300 cursor-pointer ${
-                spendingAlert ? 'bg-emerald-500' : 'bg-slate-700'
+                spendingAlert ? 'bg-sky-500' : 'bg-slate-700'
               }`}
             >
               <motion.div
@@ -162,20 +199,20 @@ export default function SettingsView({
         </div>
       </section>
 
-      {/* Grupo 3: Informações da Conta */}
+      {/* Group 3: Account & Security */}
       <section className="space-y-2.5">
         <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 px-1">
-          Conta & Segurança
+          {t.accountGroup}
         </p>
         <div className="rounded-2xl border border-white/10 bg-slate-900/70 backdrop-blur-xl divide-y divide-white/10 overflow-hidden">
           <div className="p-4 flex items-center justify-between text-sm">
-            <span className="text-slate-400">E-mail autenticado</span>
+            <span className="text-slate-400">{t.authEmailLabel}</span>
             <span className="font-medium text-white">{user?.email}</span>
           </div>
           <div className="p-4 flex items-center justify-between text-sm">
-            <span className="text-slate-400">Proteção de banco de dados</span>
-            <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/20">
-              Supabase RLS Ativo
+            <span className="text-slate-400">{t.dbProtectionLabel}</span>
+            <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-sky-500/15 text-sky-400 border border-sky-500/20">
+              {t.rlsActive}
             </span>
           </div>
         </div>
