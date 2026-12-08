@@ -3,8 +3,14 @@ import { ArrowUpRight, ArrowDownRight, Wallet, Trash2, Plus, Check } from 'lucid
 import { motion, AnimatePresence } from 'motion/react';
 import {supabase} from '../lib/supabase';
 import CashFlowChart from './CashFlowChart';
+import SettingsView from './SettingsView';
 
-export default function LiveDashboard({user}) {
+export default function LiveDashboard({user, activeTab = 'overview, setActiveTab'}) {
+const [hideBalances, setHideBalances] = useState(false);
+const [spendingAlert, setSpendingAlert] = useState(true);
+const [accentColor, setAccentColor] = useState('sky');
+const [monthlyLimit, setMonthlyLimit] = useState(2000);
+
   const [transactions, setTransactions] = useState([
     { id: 1, text: 'Monthly Salary', amount: 3200, type: 'income' },
     { id: 2, text: 'Cloud Hosting', amount: 45, type: 'expense' },
@@ -123,11 +129,74 @@ const handleExportCSV = () => {
   document.body.removeChild(link);
   URL.revokeObjectURL(url);
 };
+  if (activeTab === 'settings') {
+    return (
+      <SettingsView
+        user={user}
+        currency={currency}
+        setCurrency={setCurrency}
+        hideBalances={hideBalances}
+        setHideBalances={setHideBalances}
+        spendingAlert={spendingAlert}
+        setSpendingAlert={setSpendingAlert}
+        accentColor={accentColor}
+        setAccentColor={setAccentColor}
+      />
+    );
+  }
+
+  if (activeTab === 'budgets') {
+    const progressPct =
+      monthlyLimit > 0 ? Math.min(100, Math.round((totalExpenses / monthlyLimit) * 100)) : 0;
+    const isOverAlert = spendingAlert && progressPct >= 80;
+
+    return (
+      <div className="max-w-2xl mx-auto space-y-6">
+        <div>
+          <h2 className="text-2xl font-bold tracking-tight text-white">Metas & Limites</h2>
+          <p className="text-sm text-slate-400 mt-1">
+            Defina seu teto mensal de gastos e acompanhe o consumo em tempo real.
+          </p>
+        </div>
+
+        <div className="rounded-2xl border border-white/10 bg-slate-900/70 p-6 backdrop-blur-xl space-y-5">
+          <div className="flex items-center justify-between">
+            <span className="text-sm text-slate-300">Limite Mensal Definido</span>
+            <input
+              type="number"
+              value={monthlyLimit}
+              onChange={(e) => setMonthlyLimit(Number(e.target.value) || 0)}
+              className="w-36 rounded-xl bg-slate-950 border border-white/15 px-3 py-2 text-right font-semibold text-white"
+            />
+          </div>
+
+          <div className="space-y-2">
+            <div className="flex justify-between text-xs font-medium">
+              <span className="text-slate-400">
+                Gasto atual: {currency}{totalExpenses.toFixed(2)}
+              </span>
+              <span className={isOverAlert ? 'text-rose-400 font-bold' : 'text-emerald-400'}>
+                {progressPct}% utilizado
+              </span>
+            </div>
+            <div className="h-3.5 w-full rounded-full bg-slate-800 overflow-hidden p-0.5">
+              <div
+                style={{ width: `${progressPct}%` }}
+                className={`h-full rounded-full transition-all duration-500 ${
+                  isOverAlert ? 'bg-rose-500' : 'bg-emerald-400'
+                }`}
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
-    <section id="demo" className="max-w-5xl mx-auto px-6 py-24">
+    <section id="demo" className="max-w-5xl mx-auto px-6 py-6">
       <div className="flex items-center justify-between mb-8">
-        <h2 className="text-3xl font-bold">Live Interactive</h2>
+        <h2 className="text-3xl font-bold">{activeTab === 'overview' ? 'Visão Geral' : 'Transações'}</h2>
         <select
           value={currency}
           onChange={(event) => setCurrency(event.target.value)}
