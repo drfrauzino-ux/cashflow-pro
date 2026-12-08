@@ -1,0 +1,245 @@
+import { useState, useEffect } from 'react'
+import { ArrowUpRight, ArrowDownRight, Wallet, Trash2, Plus, Check } from 'lucide-react'
+import { motion, AnimatePresence } from 'motion/react';
+import {supabase} from '../lib/supabase';
+export default function LiveDashboard({user}) {
+  const [transactions, setTransactions] = useState([
+    { id: 1, text: 'Monthly Salary', amount: 3200, type: 'income' },
+    { id: 2, text: 'Cloud Hosting', amount: 45, type: 'expense' },
+  ])
+  const demoTransactions = [
+  { id: 1, text: 'Monthly Salary', amount: 3200, type: 'income' },
+  { id: 2, text: 'Cloud Hosting', amount: 45, type: 'expense' },
+];
+useEffect(() => {
+  if (!user || !supabase) {
+    setTransactions(demoTransactions);
+    return;
+  }
+
+  supabase
+    .from('transactions')
+    .select('*')
+    .order('created_at', { ascending: false })
+    .then(({ data, error }) => {
+      if (!error && data) {
+        setTransactions(
+          data.map((row) => ({
+            id: row.id,
+            text: row.title,
+            amount: Number(row.amount),
+            type: row.type,
+          }))
+        );
+      }
+    });
+}, [user]);
+
+  const [description, setDescription] = useState('')
+  const [amount, setAmount] = useState('')
+  const [justAdded, setJustAdded] = useState(false);
+  const [type, setType] = useState('income')
+  const [filter, setFilter] = useState('all')
+  const [currency, setCurrency] = useState('$')
+
+  const totalIncome = transactions
+    .filter((transaction) => transaction.type === 'income')
+    .reduce((total, transaction) => total + transaction.amount, 0)
+  const totalExpenses = transactions
+    .filter((transaction) => transaction.type === 'expense')
+    .reduce((total, transaction) => total + transaction.amount, 0)
+  const balance = totalIncome - totalExpenses
+  const filteredTransactions = transactions.filter((transaction) =>
+    filter === 'all' ? true : transaction.type === filter
+  )
+
+ async function handleAdd(event) {
+    event.preventDefault()
+    const value = parseFloat(amount)
+
+    if (!description.trim() || Number.isNaN(value) || value <= 0) return
+ 
+    if (user && supabase) {
+  const { data, error } = await supabase
+    .from('transactions')
+    .insert({
+      title: description.trim(),
+      amount: value,
+      type,
+      user_id: user.id,
+    })
+    .select()
+    .single();
+
+
+  if (!error && data) {
+    setTransactions([
+      { id: data.id, text: data.title, amount: Number(data.amount), type: data.type },
+      ...transactions,
+    ]);
+  }
+} else {
+  setTransactions([
+    { id: Date.now(), text: description.trim(), amount: value, type },
+    ...transactions,
+  ]);
+}
+
+    setDescription('')
+    setAmount('')
+    setJustAdded(true);
+    setTimeout(() => setJustAdded(false), 1200);
+  }
+
+ async function handleDelete(id) {
+if (user && supabase) {
+  await supabase.from('transactions').delete().eq('id', id);
+     }
+    setTransactions(transactions.filter((transaction) => transaction.id !== id))
+  }
+
+  return (
+    <section id="demo" className="max-w-5xl mx-auto px-6 py-24">
+      <div className="flex items-center justify-between mb-8">
+        <h2 className="text-3xl font-bold">Live Interactive</h2>
+        <select
+          value={currency}
+          onChange={(event) => setCurrency(event.target.value)}
+          className="bg-slate-700 rounded-lg px-3 py-2 text-white"
+        >
+          <option value="$">USD</option>
+          <option value="€">EUR</option>
+          <option value="£">GBP</option>
+          <option value="R$">BRL</option>
+        </select>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+        <motion.div
+          whileHover={{ y: -6, scale: 1.02 }}
+          transition={{ type: 'spring', stiffness: 300 }}
+          className="rounded-xl border border-slate-800 bg-slate-900 p-5"
+        >
+          <p className="text-slate-400 text-sm flex items-center gap-2">
+            <ArrowUpRight className="w-4 h-4 text-emerald-400" /> Income
+          </p>
+          <p className="text-2xl font-bold text-emerald-400 mt-2 tabular-nums">
+            {currency}{totalIncome.toFixed(2)}
+          </p>
+        </motion.div>
+        <motion.div
+          whileHover={{ y: -6, scale: 1.02 }}
+          transition={{ type: 'spring', stiffness: 300 }}
+          className="rounded-xl border border-slate-800 bg-slate-900 p-5"
+        >
+          <p className="text-slate-400 text-sm flex items-center gap-2">
+            <ArrowDownRight className="w-4 h-4 text-red-400" /> Expenses
+          </p>
+          <p className="text-2xl font-bold text-red-400 mt-2 tabular-nums">
+            {currency}{totalExpenses.toFixed(2)}
+          </p>
+        </motion.div>
+        <motion.div
+          whileHover={{ y: -6, scale: 1.02 }}
+          transition={{ type: 'spring', stiffness: 300 }}
+          className="rounded-xl border border-slate-800 bg-slate-900 p-5"
+        >
+          <p className="text-slate-400 text-sm flex items-center gap-2">
+            <Wallet className="w-4 h-4 text-cyan-400" /> Balance
+          </p>
+          <p className="text-2xl font-bold text-cyan-400 mt-2 tabular-nums">
+            {currency}{balance.toFixed(2)}
+          </p>
+        </motion.div>
+      </div>
+
+      <form onSubmit={handleAdd} className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
+        <input
+          value={description}
+          onChange={(event) => setDescription(event.target.value)}
+          placeholder="Description"
+          required
+          className="bg-white/5 backdrop-blur-md border border-white/10 rounded-lg px-4 py-2 text-white"
+        />
+        <input
+          type="number"
+          step="0.01"
+          min="0.01"
+          value={amount}
+          onChange={(event) => setAmount(event.target.value)}
+          placeholder="Amount"
+          required
+          className="bg-white/5 backdrop-blur-md border border-white/10 rounded-lg px-4 py-2 text-white"
+        />
+        <select
+          value={type}
+          onChange={(event) => setType(event.target.value)}
+          className="bg-white/5 backdrop-blur-md border border-white/10 rounded-lg px-4 py-2 text-white"
+        > 
+          <option value="income"className="bg-slate-900 text-white">Income</option>
+          <option value="expense"className="bg-slate-900 text-white" >Expense</option>
+          
+        </select>
+        <motion.button
+          type="submit"
+          whileHover={{ scale: 1.04 }}
+          whileTap={{ scale: 0.94 }}
+          className={`flex items-center justify-center gap-2 font-bold px-5 py-3 rounded-xl text-slate-950 cursor-pointer transition-colors duration-300 
+            ${justAdded
+              ? 'bg-emerald-500 shadow-lg shadow-emerald-500/40'
+              : 'bg-cyan-500 hover:bg-cyan-400'
+          }`}
+        >
+          {justAdded ? (
+            <><Check className='w-4 h-4' /> Added!</>
+          ) : (
+            <><Plus className='w-4 h-4' /> Add</>
+          )}
+        </motion.button>
+      </form>
+
+      <div className="inline-flex p-1 bg-white/5 backdrop-blur-md border border-white/10 rounded-xl mb-6">
+        {['all', 'income', 'expense'].map((option) => (
+          <button
+            key={option}
+            type="button"
+            onClick={() => setFilter(option)}
+            className={` bg-transparent relative cursor-pointer transition-colors rounded-lg px-4 py-2 capitalize' ${
+              filter === option ? 'text-slate-950 font-semibold' : 'text-slate-400 hover:text-white'
+            }`}
+          > <span className="relative z-10">
+            {option}
+             </span>
+             {filter === option &&(<motion.span layoutId="activeFilter" transition={{ type: 'spring', stiffness: 380, damping:30}} className="block absolute inset-0 bg-cyan-500 rounded-lg z-0" style={{backgoundColor: '#0ea5e9'}}/>)}
+            
+          </button>
+        ))}
+      </div>
+
+
+      <div className="space-y-3">
+        <AnimatePresence mode="popLayout">
+        {filteredTransactions.map((transaction) => (
+          <motion.div key={transaction.id} layout initial={{ opacity: 0, y: 12}} animate={{ opacity: 1, y: 0}} exit={{ opacity:0, scale: 0.95}}
+          className="flex items-center justify-between bg-white/5 backdrop-blur-md border border-white/10 rounded-xl px-5 py-4">
+            <div>
+              <p className="font-semibold">{transaction.text}</p>
+              <p className={transaction.type === 'income' ? 'text-emerald-400' : 'text-red-400'}>
+                {transaction.type === 'income' ? '+' : '-'}{currency}{transaction.amount.toFixed(2)}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => handleDelete(transaction.id)}
+              className="text-slate-400 hover:text-red-400"
+              aria-label={`Delete ${transaction.text}`}
+            >
+              <Trash2 className="w-5 h-5" />
+            </button>
+          </motion.div>
+        ))}
+        </AnimatePresence>
+      </div>
+    </section>
+  )
+}
