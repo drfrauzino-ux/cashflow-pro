@@ -96,6 +96,7 @@ if (user) {
       activeTab={activeTab}
       setActiveTab={setActiveTab}
       accentColor={accentColor}
+      language={language}
     >
       <LiveDashboard
         user={user}
@@ -103,6 +104,8 @@ if (user) {
         setActiveTab={setActiveTab}
         accentColor={accentColor}
         setAccentColor={setAccentColor}
+        language={language}
+        setLanguage={setLanguage}
       />
     </AppLayout>
   );

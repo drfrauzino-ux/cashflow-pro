@@ -1,15 +1,18 @@
 import React, { useState } from 'react';
 import { supabase } from '../lib/supabase';
 import { translations } from '../translations';
-export default function AppLayout({ user, activeTab, setActiveTab, accentColor = 'sky', children }) {
+
+export default function AppLayout({ user, activeTab, setActiveTab, accentColor = 'sky', language = 'en', children }) {
+  const t = translations[language] || translations.en;
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const navItems = [
-    { id: 'overview', label: 'Visão Geral', icon: '📊' },
-    { id: 'transactions', label: 'Transações', icon: '💸' },
-    { id: 'budgets', label: 'Metas & Limites', icon: '🎯' },
-    { id: 'settings', label: 'Configurações', icon: '⚙️' },
+    { id: 'overview', label: t.navOverview, icon: '📊' },
+    { id: 'transactions', label: t.navTransactions, icon: '💸' },
+    { id: 'budgets', label: t.navBudgets, icon: '🎯' },
+    { id: 'settings', label: t.navSettings, icon: '⚙️' },
   ];
+
 
   const handleSelectTab = (id) => {
     setActiveTab(id);
@@ -47,7 +50,7 @@ const activeNavStyles = {
           <span className="font-bold text-xl tracking-tight bg-gradient-to-r from-sky-400 to-emerald-400 bg-clip-text text-transparent">
             CashFlow Pro
           </span>
-          <p className="text-xs text-slate-400 mt-1">Workspace Financeiro</p>
+          <p className="text-xs text-slate-400 mt-1">{t.workspaceSubtitle}</p>
         </div>
 
         <nav className="flex-1 p-4 space-y-1.5">
@@ -74,7 +77,7 @@ const activeNavStyles = {
         {/* Perfil e Sair no rodapé da barra lateral */}
         <div className="p-4 border-t border-white/10 space-y-3">
           <div className="px-3 py-2 rounded-xl bg-white/5 border border-white/5">
-            <p className="text-[11px] uppercase tracking-wider text-slate-500">Conta conectada</p>
+            <p className="text-[11px] uppercase tracking-wider text-slate-500">{t.connectedAccount}</p>
             <p className="text-xs text-slate-300 truncate mt-0.5">{user?.email}</p>
           </div>
           <button

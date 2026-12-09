@@ -5,7 +5,8 @@ import {supabase} from '../lib/supabase';
 import CashFlowChart from './CashFlowChart';
 import SettingsView from './SettingsView';
 import { translations } from '../translations';
-export default function LiveDashboard({user, activeTab = 'overview', setActiveTab, accentColor = 'sky', setAccentColor}) {
+export default function LiveDashboard({user, activeTab = 'overview', setActiveTab, accentColor = 'sky', setAccentColor, language = 'en', setLanguage,}) {
+  const t =translations[language] || translations.en;
 const [currency, setCurrency] = useState(() => {
   const saved = localStorage.getItem('cashflow_currency');
   return ['$', '€', '£', 'R$'].includes(saved) ? saved : '$';
@@ -153,20 +154,22 @@ const handleExportCSV = () => {
   if (activeTab === 'settings') {
     return (
       <SettingsView
-        user={user}
-        currency={currency}
-        setCurrency={setCurrency}
-        hideBalances={hideBalances}
-        setHideBalances={setHideBalances}
-        spendingAlert={spendingAlert}
-        setSpendingAlert={setSpendingAlert}
-        accentColor={accentColor}
-        setAccentColor={setAccentColor}
-      />
+  user={user}
+  currency={currency}
+  setCurrency={setCurrency}
+  hideBalances={hideBalances}
+  setHideBalances={setHideBalances}
+  spendingAlert={spendingAlert}
+  setSpendingAlert={setSpendingAlert}
+  accentColor={accentColor}
+  setAccentColor={setAccentColor}
+  language={language}
+  setLanguage={setLanguage}
+/>
     );
   }
 
-  if (activeTab === 'budgets') {
+  if (activeTab === 't.budgetsTitle') {
     const progressPct =
       monthlyLimit > 0 ? Math.min(100, Math.round((totalExpenses / monthlyLimit) * 100)) : 0;
     const isOverAlert = spendingAlert && progressPct >= 80;
@@ -174,15 +177,15 @@ const handleExportCSV = () => {
     return (
       <div className="max-w-2xl mx-auto space-y-6">
         <div>
-          <h2 className="text-2xl font-bold tracking-tight text-white">Metas & Limites</h2>
+          <h2 className="text-2xl font-bold tracking-tight text-white">{t.budgetsTitle}</h2>
           <p className="text-sm text-slate-400 mt-1">
-            Defina seu teto mensal de gastos e acompanhe o consumo em tempo real.
+            {t.budgetsSubtitle}
           </p>
         </div>
 
         <div className="rounded-2xl border border-white/10 bg-slate-900/70 p-6 backdrop-blur-xl space-y-5">
           <div className="flex items-center justify-between">
-            <span className="text-sm text-slate-300">Limite Mensal Definido</span>
+            <span className="text-sm text-slate-300">{t.monthlyLimitLabel}</span>
             <input
               type="number"
               value={monthlyLimit}
@@ -232,7 +235,7 @@ const currentTheme = themeStyles[accentColor] || themeStyles.sky;
   return (
     <section id="demo" className="max-w-5xl mx-auto px-6 py-6">
       <div className="flex items-center justify-between mb-8">
-        <h2 className="text-3xl font-bold">{activeTab === 'overview' ? 'Visão Geral' : 'Transações'}</h2>
+        <h2 className="text-3xl font-bold">{activeTab === 'overview' ? t.navOverview : t.navTransactions}</h2>
         <select
           value={currency}
           onChange={(event) => setCurrency(event.target.value)}
@@ -252,7 +255,7 @@ const currentTheme = themeStyles[accentColor] || themeStyles.sky;
           className="rounded-xl border border-slate-800 bg-slate-900 p-5"
         >
           <p className="text-slate-400 text-sm flex items-center gap-2">
-            <ArrowUpRight className="w-4 h-4 text-emerald-400" /> Income
+            <ArrowUpRight className="w-4 h-4 text-emerald-400" /> {t.income}
           </p>
           <p className="text-2xl font-bold text-emerald-400 mt-2 tabular-nums">
             {currency}{totalIncome.toFixed(2)}
@@ -264,7 +267,7 @@ const currentTheme = themeStyles[accentColor] || themeStyles.sky;
           className="rounded-xl border border-slate-800 bg-slate-900 p-5"
         >
           <p className="text-slate-400 text-sm flex items-center gap-2">
-            <ArrowDownRight className="w-4 h-4 text-red-400" /> Expenses
+            <ArrowDownRight className="w-4 h-4 text-red-400" /> {t.expenses}
           </p>
           <p className="text-2xl font-bold text-red-400 mt-2 tabular-nums">
             {currency}{totalExpenses.toFixed(2)}
@@ -276,7 +279,7 @@ const currentTheme = themeStyles[accentColor] || themeStyles.sky;
           className="rounded-xl border border-slate-800 bg-slate-900 p-5"
         >
           <p className="text-slate-400 text-sm flex items-center gap-2">
-            <Wallet className="w-4 h-4 text-cyan-400" /> Balance
+            <Wallet className="w-4 h-4 text-cyan-400" /> {t.balance}
           </p>
           <p className="text-2xl font-bold text-cyan-400 mt-2 tabular-nums">
             {currency}{balance.toFixed(2)}
@@ -288,7 +291,7 @@ const currentTheme = themeStyles[accentColor] || themeStyles.sky;
         <input
           value={description}
           onChange={(event) => setDescription(event.target.value)}
-          placeholder="Description"
+          placeholder={t.descriptionPlaceholder}
           required
           className="bg-white/5 backdrop-blur-md border border-white/10 rounded-lg px-4 py-2 text-white"
         />
@@ -298,7 +301,7 @@ const currentTheme = themeStyles[accentColor] || themeStyles.sky;
           min="0.01"
           value={amount}
           onChange={(event) => setAmount(event.target.value)}
-          placeholder="Amount"
+          placeholder={t.amountPlaceholder}
           required
           className="bg-white/5 backdrop-blur-md border border-white/10 rounded-lg px-4 py-2 text-white"
         />
@@ -307,8 +310,8 @@ const currentTheme = themeStyles[accentColor] || themeStyles.sky;
           onChange={(event) => setType(event.target.value)}
           className="bg-white/5 backdrop-blur-md border border-white/10 rounded-lg px-4 py-2 text-white"
         > 
-          <option value="income"className="bg-slate-900 text-white">Income</option>
-          <option value="expense"className="bg-slate-900 text-white" >Expense</option>
+          <option value="income"className="bg-slate-900 text-white">{t.income}</option>
+          <option value="expense"className="bg-slate-900 text-white" >{t.expenses}</option>
           
         </select>
         <motion.button
@@ -341,7 +344,7 @@ const currentTheme = themeStyles[accentColor] || themeStyles.sky;
               filter === option ? 'text-slate-950 font-semibold' : 'text-slate-400 hover:text-white'
             }`}
           > <span className="relative z-10">
-            {option}
+            {option === 'all' ? t.filterAll : option === 'income' ? t.income : t.expenses}
              </span>
              {filter === option &&(<motion.span layoutId="activeFilter" transition={{ type: 'spring', stiffness: 380, damping:30}} className={`block absolute inset-0 ${currentTheme.filterPill} rounded-lg z-0`}
  style={{backgoundColor: '#0ea5e9'}}/>)}
@@ -352,7 +355,7 @@ const currentTheme = themeStyles[accentColor] || themeStyles.sky;
   onClick={handleExportCSV}
   className="px-3.5 py-2 rounded-xl text-xs font-semibold bg-white/10 hover:bg-white/20 text-white border border-white/10 transition-all cursor-pointer"
 >
-  Exportar CSV
+  {t.exportCsv}
 </button>
 
       </div>
