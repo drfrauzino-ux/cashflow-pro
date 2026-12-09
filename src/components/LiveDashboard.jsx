@@ -462,6 +462,62 @@ const todayFormatted = new Date().toLocaleDateString(
 
       {activeTab === 'transactions' && (
         <>
+        {/* Mini-Bento de Resumo do Extrato Filtrado */}
+<div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+  <div className="rounded-2xl border border-white/10 bg-slate-900/70 backdrop-blur-xl px-5 py-4 flex items-center justify-between">
+    <div>
+      <p className="text-xs text-slate-400">
+        {language === 'pt' ? 'Entradas (Filtro)' : 'Filtered Inflow'}
+      </p>
+      <p className="text-lg font-bold text-emerald-400 tabular-nums mt-0.5">
+        +{currency}
+        {filteredTransactions
+          .filter((item) => item.type === 'income')
+          .reduce((acc, item) => acc + item.amount, 0)
+          .toFixed(2)}
+      </p>
+    </div>
+    <span className="h-9 w-9 rounded-xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center">
+      <ArrowUpRight className="w-4 h-4" />
+    </span>
+  </div>
+
+  <div className="rounded-2xl border border-white/10 bg-slate-900/70 backdrop-blur-xl px-5 py-4 flex items-center justify-between">
+    <div>
+      <p className="text-xs text-slate-400">
+        {language === 'pt' ? 'Saídas (Filtro)' : 'Filtered Outflow'}
+      </p>
+      <p className="text-lg font-bold text-rose-400 tabular-nums mt-0.5">
+        -{currency}
+        {filteredTransactions
+          .filter((item) => item.type === 'expense')
+          .reduce((acc, item) => acc + item.amount, 0)
+          .toFixed(2)}
+      </p>
+    </div>
+    <span className="h-9 w-9 rounded-xl bg-rose-500/15 text-rose-400 flex items-center justify-center">
+      <ArrowDownRight className="w-4 h-4" />
+    </span>
+  </div>
+
+  <div className="rounded-2xl border border-white/10 bg-slate-900/70 backdrop-blur-xl px-5 py-4 flex items-center justify-between">
+    <div>
+      <p className="text-xs text-slate-400">
+        {language === 'pt' ? 'Saldo do Extrato' : 'Net Filtered'}
+      </p>
+      <p className="text-lg font-bold text-sky-400 tabular-nums mt-0.5">
+        {currency}
+        {filteredTransactions
+          .reduce((acc, item) => (item.type === 'income' ? acc + item.amount : acc - item.amount), 0)
+          .toFixed(2)}
+      </p>
+    </div>
+    <span className="h-9 w-9 rounded-xl bg-sky-500/15 text-sky-400 flex items-center justify-center">
+      <Wallet className="w-4 h-4" />
+    </span>
+  </div>
+</div>
+
         <div className="rounded-2xl border border-white/10 bg-slate-900/70 backdrop-blur-xl p-5 mb-6 shadow-xl">
   <p className="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-3">
     {language === 'pt' ? 'Novo Lançamento' : 'New Transaction'}
@@ -592,6 +648,20 @@ const todayFormatted = new Date().toLocaleDateString(
             </div>
             <div>
               <p className="font-semibold text-white">{transaction.text}</p>
+              <span className="inline-block mt-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-white/5 text-slate-300 border border-white/10">
+  {isIncome
+    ? language === 'pt'
+      ? 'Receita'
+      : 'Income'
+    : /rent|aluguel|house|casa|light|luz|internet|hosting/i.test(transaction.text)
+    ? language === 'pt'
+      ? 'Fixo & Contas'
+      : 'Bills & Housing'
+    : language === 'pt'
+    ? 'Despesa Variável'
+    : 'Variable Expense'}
+</span>
+
               <p className={`text-sm font-medium ${isIncome ? 'text-emerald-400' : 'text-red-400'}`}>
                 {isIncome ? '+' : '-'}
                 {currency}
