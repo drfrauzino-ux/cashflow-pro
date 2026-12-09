@@ -295,6 +295,93 @@ const currentTheme = themeStyles[accentColor] || themeStyles.sky;
             </motion.div>
           </div>
           <CashFlowChart income={totalIncome} expense={totalExpenses} symbol={currency} />
+          {/* Alerta Inteligente de Limite Mensal */}
+{spendingAlert && monthlyLimit > 0 && totalExpenses >= monthlyLimit * 0.8 && (
+  <div
+    className={`mt-6 rounded-2xl border p-4 flex items-center justify-between gap-4 ${
+      totalExpenses >= monthlyLimit
+        ? 'bg-red-500/10 border-red-500/30 text-red-300'
+        : 'bg-amber-500/10 border-amber-500/30 text-amber-300'
+    }`}
+  >
+    <div className="text-sm">
+      <p className="font-semibold">
+        {totalExpenses >= monthlyLimit
+          ? language === 'pt'
+            ? '⚠️ Limite mensal ultrapassado!'
+            : '⚠️ Monthly spending limit exceeded!'
+          : language === 'pt'
+          ? '⚡ Atenção: você já usou mais de 80% do seu limite mensal.'
+          : '⚡ Heads up: you have used over 80% of your monthly limit.'}
+      </p>
+      <p className="text-xs opacity-80 mt-0.5">
+        {language === 'pt'
+          ? `Gasto atual: ${currency}${totalExpenses.toFixed(2)} de ${currency}${monthlyLimit.toFixed(2)}`
+          : `Current spending: ${currency}${totalExpenses.toFixed(2)} of ${currency}${monthlyLimit.toFixed(2)}`}
+      </p>
+    </div>
+    <button
+      type="button"
+      onClick={() => setActiveTab && setActiveTab('budgets')}
+      className="px-3 py-1.5 rounded-xl text-xs font-semibold bg-white/10 hover:bg-white/20 text-white transition-colors shrink-0 cursor-pointer"
+    >
+      {language === 'pt' ? 'Ajustar Meta' : 'Adjust Limit'}
+    </button>
+  </div>
+)}
+
+{/* Resumo das Últimas 3 Movimentações */}
+<div className="mt-6 rounded-2xl border border-white/10 bg-slate-900/70 backdrop-blur-xl p-5">
+  <div className="flex items-center justify-between mb-4">
+    <h3 className="text-sm font-semibold text-white">
+      {language === 'pt' ? 'Últimas Movimentações' : 'Recent Activity'}
+    </h3>
+    <button
+      type="button"
+      onClick={() => setActiveTab && setActiveTab('transactions')}
+      className="text-xs font-medium text-sky-400 hover:text-sky-300 transition-colors cursor-pointer"
+    >
+      {language === 'pt' ? 'Ver todas →' : 'View all →'}
+    </button>
+  </div>
+
+  {transactions.length === 0 ? (
+    <p className="text-xs text-slate-400 py-4 text-center">
+      {language === 'pt'
+        ? 'Nenhuma movimentação registrada ainda.'
+        : 'No transactions recorded yet.'}
+    </p>
+  ) : (
+    <div className="space-y-2.5">
+      {transactions.slice(0, 3).map((item) => {
+        const isIncome = item.type === 'income';
+        return (
+          <div
+            key={item.id}
+            className="flex items-center justify-between rounded-xl bg-white/5 px-4 py-3 border border-white/5"
+          >
+            <div className="flex items-center gap-3">
+              <span
+                className={`h-8 w-8 rounded-lg flex items-center justify-center ${
+                  isIncome ? 'bg-emerald-500/15 text-emerald-400' : 'bg-red-500/15 text-red-400'
+                }`}
+              >
+                {isIncome ? <ArrowUpRight className="w-4 h-4" /> : <ArrowDownRight className="w-4 h-4" />}
+              </span>
+              <span className="text-sm font-medium text-white">{item.text}</span>
+            </div>
+            <span className={`text-sm font-semibold ${isIncome ? 'text-emerald-400' : 'text-red-400'}`}>
+              {isIncome ? '+' : '-'}
+              {currency}
+              {item.amount.toFixed(2)}
+            </span>
+          </div>
+        );
+      })}
+    </div>
+  )}
+</div>
+
         </>
       )}
 
@@ -305,7 +392,7 @@ const currentTheme = themeStyles[accentColor] || themeStyles.sky;
     {language === 'pt' ? 'Novo Lançamento' : 'New Transaction'}
   </p>
 
-          <form onSubmit={handleAdd} className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
+          <form onSubmit={handleAdd} className="grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
             <input
               value={description}
               onChange={(event) => setDescription(event.target.value)}
@@ -382,33 +469,76 @@ const currentTheme = themeStyles[accentColor] || themeStyles.sky;
           </div>
 
           <div className="space-y-3">
-            <AnimatePresence mode="popLayout">
-              {filteredTransactions.map((transaction) => (
-                <motion.div
-                  key={transaction.id}
-                  layout
-                  initial={{ opacity: 0, y: 12 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, scale: 0.95 }}
-                  className="flex items-center justify-between bg-white/5 backdrop-blur-md border border-white/10 rounded-xl px-5 py-4"
-                >
-                  <div>
-                    <p className="font-semibold">{transaction.text}</p>
-                    <p className={transaction.type === 'income' ? 'text-emerald-400' : 'text-red-400'}>
-                      {transaction.type === 'income' ? '+' : '-'}{currency}{transaction.amount.toFixed(2)}
-                    </p>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => handleDelete(transaction.id)}
-                    className="text-slate-400 hover:text-red-400"
-                    aria-label={`Delete ${transaction.text}`}
-                  >
-                    <Trash2 className="w-5 h-5" />
-                  </button>
-                </motion.div>
-              ))}
-            </AnimatePresence>
+<AnimatePresence mode="popLayout">
+  {filteredTransactions.length === 0 ? (
+    <motion.div
+      key="empty-state"
+      initial={{ opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0 }}
+      className="rounded-2xl border border-dashed border-white/15 bg-slate-900/40 p-10 text-center"
+    >
+      <p className="text-sm font-medium text-slate-300">
+        {language === 'pt'
+          ? 'Nenhuma transação encontrada neste filtro.'
+          : 'No transactions found for this filter.'}
+      </p>
+      <p className="text-xs text-slate-500 mt-1">
+        {language === 'pt'
+          ? 'Adicione um novo lançamento acima ou limpe a busca.'
+          : 'Add a new transaction above or clear your search.'}
+      </p>
+    </motion.div>
+  ) : (
+    filteredTransactions.map((transaction) => {
+      const isIncome = transaction.type === 'income';
+      return (
+        <motion.div
+          key={transaction.id}
+          layout
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, scale: 0.95 }}
+          className="flex items-center justify-between bg-slate-900/70 hover:bg-slate-800/80 backdrop-blur-md border border-white/10 hover:border-white/20 rounded-2xl px-5 py-4 transition-colors"
+        >
+          <div className="flex items-center gap-4">
+            <div
+              className={`h-10 w-10 rounded-xl flex items-center justify-center border ${
+                isIncome
+                  ? 'bg-emerald-500/15 border-emerald-500/25 text-emerald-400'
+                  : 'bg-red-500/15 border-red-500/25 text-red-400'
+              }`}
+            >
+              {isIncome ? (
+                <ArrowUpRight className="w-5 h-5" />
+              ) : (
+                <ArrowDownRight className="w-5 h-5" />
+              )}
+            </div>
+            <div>
+              <p className="font-semibold text-white">{transaction.text}</p>
+              <p className={`text-sm font-medium ${isIncome ? 'text-emerald-400' : 'text-red-400'}`}>
+                {isIncome ? '+' : '-'}
+                {currency}
+                {transaction.amount.toFixed(2)}
+              </p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => handleDelete(transaction.id)}
+            className="p-2 rounded-xl text-slate-400 hover:text-red-400 hover:bg-red-500/10 transition-colors cursor-pointer"
+            aria-label={`Delete ${transaction.text}`}
+          >
+            <Trash2 className="w-5 h-5" />
+          </button>
+        </motion.div>
+      );
+    })
+  )}
+</AnimatePresence>
+
           </div>
         </>
       )}
