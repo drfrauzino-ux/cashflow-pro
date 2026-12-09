@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 
-export default function CashFlowChart({ income, expense, symbol }) {
+export default function CashFlowChart({ income, expense, symbol, language = 'en' }) {
   const [hoveredBar, setHoveredBar] = useState(null);
 
   const total = income + expense;
@@ -14,12 +14,16 @@ export default function CashFlowChart({ income, expense, symbol }) {
         <div>
           <h3 className="text-lg font-semibold text-white">Cash Flow Analytics</h3>
           <p className="text-sm text-slate-400">
-            Proporção em tempo real entre entradas e saídas
+            {language === 'pt'
+            ? 'Proporçãõ em tempo real entre entradas e saídas'
+            : 'Real-time ratio between income and expenses'}
           </p>
         </div>
-
+        
         <div className="flex items-center gap-2 rounded-xl bg-white/5 px-3.5 py-2 border border-white/10">
-          <span className="text-xs uppercase tracking-wider text-slate-400">Taxa de Economia</span>
+          <span className="text-xs uppercase tracking-wider text-slate-400">
+            {language === 'pt' ? 'Taxa de Economia' : 'Saving Rate'}
+          </span>
           <span className="text-sm font-bold text-cyan-400">{savingsRate}%</span>
         </div>
       </div>

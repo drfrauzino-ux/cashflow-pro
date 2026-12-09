@@ -5,6 +5,38 @@ import {supabase} from '../lib/supabase';
 import CashFlowChart from './CashFlowChart';
 import SettingsView from './SettingsView';
 import { translations } from '../translations';
+function AnimatedNumber({ value, prefix = '' }) {
+  const [displayValue, setDisplayValue] = useState(0);
+
+  useEffect(() => {
+    let start = 0;
+    const end = Number(value) || 0;
+    const duration = 600;
+    const stepTime = 16;
+    const totalSteps = Math.max(1, Math.round(duration / stepTime));
+    const increment = end / totalSteps;
+
+    const timer = setInterval(() => {
+      start += increment;
+      if ((increment >= 0 && start >= end) || (increment < 0 && start <= end)) {
+        setDisplayValue(end);
+        clearInterval(timer);
+      } else {
+        setDisplayValue(start);
+      }
+    }, stepTime);
+
+    return () => clearInterval(timer);
+  }, [value]);
+
+  return (
+    <span className="tabular-nums">
+      {prefix}
+      {displayValue.toFixed(2)}
+    </span>
+  );
+}
+
 export default function LiveDashboard({user, activeTab = 'overview', setActiveTab, accentColor = 'sky', setAccentColor, language = 'en', setLanguage,}) {
   const t =translations[language] || translations.en;
 const [currency, setCurrency] = useState(() => {
@@ -238,11 +270,21 @@ const themeStyles = {
   },
 };
 const currentTheme = themeStyles[accentColor] || themeStyles.sky;
-
+const todayFormatted = new Date().toLocaleDateString(
+  language === 'pt' ? 'pt-BR' : 'en-US',
+  {weekday: 'long', day:'numeric', month: 'long', year: 'numeric'}
+);
   return (
     <section id="demo" className="max-w-5xl mx-auto px-6 py-6">
       <div className="flex items-center justify-between mb-8">
-        <h2 className="text-3xl font-bold">{activeTab === 'overview' ? t.navOverview : t.navTransactions}</h2>
+        <div>
+  <p className="text-xs font-medium text-slate-400 capitalize mb-1">
+    {todayFormatted}
+  </p>
+  <h2 className="text-3xl font-bold">
+    {activeTab === 'overview' ? t.navOverview : t.navTransactions}
+  </h2>
+</div>
         <select
           value={currency}
           onChange={(event) => setCurrency(event.target.value)}
@@ -256,45 +298,78 @@ const currentTheme = themeStyles[accentColor] || themeStyles.sky;
       </div>
       {activeTab === 'overview' && (
         <>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-            <motion.div
-              whileHover={{ y: -6, scale: 1.02 }}
-              transition={{ type: 'spring', stiffness: 300 }}
-              className="rounded-xl border border-slate-800 bg-slate-900 p-5"
-            >
-              <p className="text-slate-400 text-sm flex items-center gap-2">
-                <ArrowUpRight className="w-4 h-4 text-emerald-400" /> {t.income}
-              </p>
-              <p className="text-2xl font-bold text-emerald-400 mt-2 tabular-nums">
-                {currency}{totalIncome.toFixed(2)}
-              </p>
-            </motion.div>
-            <motion.div
-              whileHover={{ y: -6, scale: 1.02 }}
-              transition={{ type: 'spring', stiffness: 300 }}
-              className="rounded-xl border border-slate-800 bg-slate-900 p-5"
-            >
-              <p className="text-slate-400 text-sm flex items-center gap-2">
-                <ArrowDownRight className="w-4 h-4 text-red-400" /> {t.expenses}
-              </p>
-              <p className="text-2xl font-bold text-red-400 mt-2 tabular-nums">
-                {currency}{totalExpenses.toFixed(2)}
-              </p>
-            </motion.div>
-            <motion.div
-              whileHover={{ y: -6, scale: 1.02 }}
-              transition={{ type: 'spring', stiffness: 300 }}
-              className="rounded-xl border border-slate-800 bg-slate-900 p-5"
-            >
-              <p className="text-slate-400 text-sm flex items-center gap-2">
-                <Wallet className="w-4 h-4 text-cyan-400" /> {t.balance}
-              </p>
-              <p className="text-2xl font-bold text-cyan-400 mt-2 tabular-nums">
-                {currency}{balance.toFixed(2)}
-              </p>
-            </motion.div>
-          </div>
-          <CashFlowChart income={totalIncome} expense={totalExpenses} symbol={currency} />
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 mb-8">
+  {/* Cartão Hero de Saldo Principal (ocupa 6 colunas) */}
+  <motion.div
+    whileHover={{ y: -4 }}
+    transition={{ type: 'spring', stiffness: 300 }}
+    className="lg:col-span-6 relative overflow-hidden rounded-3xl border border-white/15 bg-gradient-to-br from-slate-900 via-slate-900 to-sky-950/60 p-7 shadow-2xl"
+  >
+    <div className="absolute -right-10 -top-10 h-40 w-40 rounded-full bg-sky-500/15 blur-3xl pointer-events-none" />
+    <div className="flex items-center justify-between">
+      <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-medium bg-white/10 text-sky-300 border border-white/10">
+        <Wallet className="w-3.5 h-3.5" /> {t.balance}
+      </span>
+      <span className="text-xs text-slate-400">
+        {language === 'pt' ? 'Saldo disponível' : 'Available balance'}
+      </span>
+    </div>
+    <p className="text-4xl sm:text-5xl font-extrabold tracking-tight text-white mt-6">
+      <AnimatedNumber value={balance} prefix={currency} />
+    </p>
+    <p className="text-xs text-slate-400 mt-3">
+      {language === 'pt'
+        ? 'Atualizado em tempo real com seus lançamentos'
+        : 'Updated in real time with your transactions'}
+    </p>
+  </motion.div>
+
+  {/* Cartão de Receitas (ocupa 3 colunas) */}
+  <motion.div
+    whileHover={{ y: -4 }}
+    transition={{ type: 'spring', stiffness: 300 }}
+    className="lg:col-span-3 rounded-3xl border border-white/10 bg-slate-900/70 backdrop-blur-xl p-6 flex flex-col justify-between shadow-xl"
+  >
+    <div className="flex items-center justify-between">
+      <span className="h-11 w-11 rounded-2xl bg-emerald-500/15 border border-emerald-500/25 text-emerald-400 flex items-center justify-center">
+        <ArrowUpRight className="w-5 h-5" />
+      </span>
+      <span className="text-xs font-semibold uppercase tracking-wider text-emerald-400/80">
+        + IN
+      </span>
+    </div>
+    <div className="mt-6">
+      <p className="text-xs font-medium text-slate-400">{t.income}</p>
+      <p className="text-2xl font-bold text-emerald-400 mt-1">
+        <AnimatedNumber value={totalIncome} prefix={currency} />
+      </p>
+    </div>
+  </motion.div>
+
+  {/* Cartão de Despesas (ocupa 3 colunas) */}
+  <motion.div
+    whileHover={{ y: -4 }}
+    transition={{ type: 'spring', stiffness: 300 }}
+    className="lg:col-span-3 rounded-3xl border border-white/10 bg-slate-900/70 backdrop-blur-xl p-6 flex flex-col justify-between shadow-xl"
+  >
+    <div className="flex items-center justify-between">
+      <span className="h-11 w-11 rounded-2xl bg-rose-500/15 border border-rose-500/25 text-rose-400 flex items-center justify-center">
+        <ArrowDownRight className="w-5 h-5" />
+      </span>
+      <span className="text-xs font-semibold uppercase tracking-wider text-rose-400/80">
+        - OUT
+      </span>
+    </div>
+    <div className="mt-6">
+      <p className="text-xs font-medium text-slate-400">{t.expenses}</p>
+      <p className="text-2xl font-bold text-rose-400 mt-1">
+        <AnimatedNumber value={totalExpenses} prefix={currency} />
+      </p>
+    </div>
+  </motion.div>
+</div>
+
+          <CashFlowChart income={totalIncome} expense={totalExpenses} symbol={currency} language={language}/>
           {/* Alerta Inteligente de Limite Mensal */}
 {spendingAlert && monthlyLimit > 0 && totalExpenses >= monthlyLimit * 0.8 && (
   <div
