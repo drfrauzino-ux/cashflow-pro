@@ -70,6 +70,7 @@ const rate = rates[currency] || 1;
   const [justAdded, setJustAdded] = useState(false);
   const [type, setType] = useState('income')
   const [filter, setFilter] = useState('all')
+  const [searchQuery, setSearchQuery] = useState('');
 
 
   const totalIncome = transactions
@@ -78,10 +79,16 @@ const rate = rates[currency] || 1;
   const totalExpenses = transactions
     .filter((transaction) => transaction.type === 'expense')
     .reduce((total, transaction) => total + transaction.amount, 0)
-  const balance = totalIncome - totalExpenses
-  const filteredTransactions = transactions.filter((transaction) =>
-    filter === 'all' ? true : transaction.type === filter
-  )
+    const balance = totalIncome - totalExpenses;
+ const filteredTransactions = transactions.filter((transaction) => {
+  const matchesType = filter === 'all' ? true : transaction.type === filter;
+  const matchesSearch = transaction.text
+    .toLowerCase()
+    .includes(searchQuery.trim().toLowerCase());
+  return matchesType && matchesSearch;
+});
+
+  
 
  async function handleAdd(event) {
     event.preventDefault()
@@ -169,7 +176,7 @@ const handleExportCSV = () => {
     );
   }
 
-  if (activeTab === 't.budgetsTitle') {
+ if (activeTab === 'budgets') {
     const progressPct =
       monthlyLimit > 0 ? Math.min(100, Math.round((totalExpenses / monthlyLimit) * 100)) : 0;
     const isOverAlert = spendingAlert && progressPct >= 80;
@@ -247,144 +254,164 @@ const currentTheme = themeStyles[accentColor] || themeStyles.sky;
           <option value="R$">BRL</option>
         </select>
       </div>
-
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-        <motion.div
-          whileHover={{ y: -6, scale: 1.02 }}
-          transition={{ type: 'spring', stiffness: 300 }}
-          className="rounded-xl border border-slate-800 bg-slate-900 p-5"
-        >
-          <p className="text-slate-400 text-sm flex items-center gap-2">
-            <ArrowUpRight className="w-4 h-4 text-emerald-400" /> {t.income}
-          </p>
-          <p className="text-2xl font-bold text-emerald-400 mt-2 tabular-nums">
-            {currency}{totalIncome.toFixed(2)}
-          </p>
-        </motion.div>
-        <motion.div
-          whileHover={{ y: -6, scale: 1.02 }}
-          transition={{ type: 'spring', stiffness: 300 }}
-          className="rounded-xl border border-slate-800 bg-slate-900 p-5"
-        >
-          <p className="text-slate-400 text-sm flex items-center gap-2">
-            <ArrowDownRight className="w-4 h-4 text-red-400" /> {t.expenses}
-          </p>
-          <p className="text-2xl font-bold text-red-400 mt-2 tabular-nums">
-            {currency}{totalExpenses.toFixed(2)}
-          </p>
-        </motion.div>
-        <motion.div
-          whileHover={{ y: -6, scale: 1.02 }}
-          transition={{ type: 'spring', stiffness: 300 }}
-          className="rounded-xl border border-slate-800 bg-slate-900 p-5"
-        >
-          <p className="text-slate-400 text-sm flex items-center gap-2">
-            <Wallet className="w-4 h-4 text-cyan-400" /> {t.balance}
-          </p>
-          <p className="text-2xl font-bold text-cyan-400 mt-2 tabular-nums">
-            {currency}{balance.toFixed(2)}
-          </p>
-        </motion.div>
-      </div>
-
-      <form onSubmit={handleAdd} className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
-        <input
-          value={description}
-          onChange={(event) => setDescription(event.target.value)}
-          placeholder={t.descriptionPlaceholder}
-          required
-          className="bg-white/5 backdrop-blur-md border border-white/10 rounded-lg px-4 py-2 text-white"
-        />
-        <input
-          type="number"
-          step="0.01"
-          min="0.01"
-          value={amount}
-          onChange={(event) => setAmount(event.target.value)}
-          placeholder={t.amountPlaceholder}
-          required
-          className="bg-white/5 backdrop-blur-md border border-white/10 rounded-lg px-4 py-2 text-white"
-        />
-        <select
-          value={type}
-          onChange={(event) => setType(event.target.value)}
-          className="bg-white/5 backdrop-blur-md border border-white/10 rounded-lg px-4 py-2 text-white"
-        > 
-          <option value="income"className="bg-slate-900 text-white">{t.income}</option>
-          <option value="expense"className="bg-slate-900 text-white" >{t.expenses}</option>
-          
-        </select>
-        <motion.button
-          type="submit"
-          whileHover={{ scale: 1.04 }}
-          whileTap={{ scale: 0.94 }}
-          className={`flex items-center justify-center gap-2 font-bold px-5 py-3 rounded-xl text-slate-950 cursor-pointer transition-colors duration-300 
-            ${justAdded
-  ? 'bg-emerald-500 shadow-lg shadow-emerald-500/40'
-  : currentTheme.primaryBtn
-}
-
-          }`}
-        >
-          {justAdded ? (
-            <><Check className='w-4 h-4' /> Added!</>
-          ) : (
-            <><Plus className='w-4 h-4' /> Add</>
-          )}
-        </motion.button>
-      </form>
-
-      <div className="inline-flex p-1 bg-white/5 backdrop-blur-md border border-white/10 rounded-xl mb-6">
-        {['all', 'income', 'expense'].map((option) => (
-          <button
-            key={option}
-            type="button"
-            onClick={() => setFilter(option)}
-            className={` bg-transparent relative cursor-pointer transition-colors rounded-lg px-4 py-2 capitalize' ${
-              filter === option ? 'text-slate-950 font-semibold' : 'text-slate-400 hover:text-white'
-            }`}
-          > <span className="relative z-10">
-            {option === 'all' ? t.filterAll : option === 'income' ? t.income : t.expenses}
-             </span>
-             {filter === option &&(<motion.span layoutId="activeFilter" transition={{ type: 'spring', stiffness: 380, damping:30}} className={`block absolute inset-0 ${currentTheme.filterPill} rounded-lg z-0`}
- style={{backgoundColor: '#0ea5e9'}}/>)}
-            
-          </button>
-        ))}<button
-  type="button"
-  onClick={handleExportCSV}
-  className="px-3.5 py-2 rounded-xl text-xs font-semibold bg-white/10 hover:bg-white/20 text-white border border-white/10 transition-all cursor-pointer"
->
-  {t.exportCsv}
-</button>
-
-      </div>
-
-
-      <div className="space-y-3">
-        <AnimatePresence mode="popLayout">
-        {filteredTransactions.map((transaction) => (
-          <motion.div key={transaction.id} layout initial={{ opacity: 0, y: 12}} animate={{ opacity: 1, y: 0}} exit={{ opacity:0, scale: 0.95}}
-          className="flex items-center justify-between bg-white/5 backdrop-blur-md border border-white/10 rounded-xl px-5 py-4">
-            <div>
-              <p className="font-semibold">{transaction.text}</p>
-              <p className={transaction.type === 'income' ? 'text-emerald-400' : 'text-red-400'}>
-                {transaction.type === 'income' ? '+' : '-'}{currency}{transaction.amount.toFixed(2)}
+      {activeTab === 'overview' && (
+        <>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+            <motion.div
+              whileHover={{ y: -6, scale: 1.02 }}
+              transition={{ type: 'spring', stiffness: 300 }}
+              className="rounded-xl border border-slate-800 bg-slate-900 p-5"
+            >
+              <p className="text-slate-400 text-sm flex items-center gap-2">
+                <ArrowUpRight className="w-4 h-4 text-emerald-400" /> {t.income}
               </p>
-            </div>
+              <p className="text-2xl font-bold text-emerald-400 mt-2 tabular-nums">
+                {currency}{totalIncome.toFixed(2)}
+              </p>
+            </motion.div>
+            <motion.div
+              whileHover={{ y: -6, scale: 1.02 }}
+              transition={{ type: 'spring', stiffness: 300 }}
+              className="rounded-xl border border-slate-800 bg-slate-900 p-5"
+            >
+              <p className="text-slate-400 text-sm flex items-center gap-2">
+                <ArrowDownRight className="w-4 h-4 text-red-400" /> {t.expenses}
+              </p>
+              <p className="text-2xl font-bold text-red-400 mt-2 tabular-nums">
+                {currency}{totalExpenses.toFixed(2)}
+              </p>
+            </motion.div>
+            <motion.div
+              whileHover={{ y: -6, scale: 1.02 }}
+              transition={{ type: 'spring', stiffness: 300 }}
+              className="rounded-xl border border-slate-800 bg-slate-900 p-5"
+            >
+              <p className="text-slate-400 text-sm flex items-center gap-2">
+                <Wallet className="w-4 h-4 text-cyan-400" /> {t.balance}
+              </p>
+              <p className="text-2xl font-bold text-cyan-400 mt-2 tabular-nums">
+                {currency}{balance.toFixed(2)}
+              </p>
+            </motion.div>
+          </div>
+          <CashFlowChart income={totalIncome} expense={totalExpenses} symbol={currency} />
+        </>
+      )}
+
+      {activeTab === 'transactions' && (
+        <>
+        <div className="rounded-2xl border border-white/10 bg-slate-900/70 backdrop-blur-xl p-5 mb-6 shadow-xl">
+  <p className="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-3">
+    {language === 'pt' ? 'Novo Lançamento' : 'New Transaction'}
+  </p>
+
+          <form onSubmit={handleAdd} className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
+            <input
+              value={description}
+              onChange={(event) => setDescription(event.target.value)}
+              placeholder={t.descriptionPlaceholder}
+              required
+              className="bg-white/5 backdrop-blur-md border border-white/10 rounded-lg px-4 py-2 text-white"
+            />
+            <input
+              type="number"
+              step="0.01"
+              min="0.01"
+              value={amount}
+              onChange={(event) => setAmount(event.target.value)}
+              placeholder={t.amountPlaceholder}
+              required
+              className="bg-white/5 backdrop-blur-md border border-white/10 rounded-lg px-4 py-2 text-white"
+            />
+            <select
+              value={type}
+              onChange={(event) => setType(event.target.value)}
+              className="bg-white/5 backdrop-blur-md border border-white/10 rounded-lg px-4 py-2 text-white"
+            >
+              <option value="income" className="bg-slate-900 text-white">{t.income}</option>
+              <option value="expense" className="bg-slate-900 text-white">{t.expenses}</option>
+            </select>
+            <motion.button
+              type="submit"
+              whileHover={{ scale: 1.04 }}
+              whileTap={{ scale: 0.94 }}
+              className={`flex items-center justify-center gap-2 font-bold px-5 py-3 rounded-xl text-slate-950 cursor-pointer transition-colors duration-300 ${
+                justAdded
+                  ? 'bg-emerald-500 shadow-lg shadow-emerald-500/40'
+                  : currentTheme.primaryBtn
+              }`}
+            >
+              {justAdded ? (
+                <><Check className="w-4 h-4" /> Added!</>
+              ) : (
+                <><Plus className="w-4 h-4" /> Add</>
+              )}
+            </motion.button>
+          </form>
+          </div>
+
+          <div className="inline-flex p-1 bg-white/5 backdrop-blur-md border border-white/10 rounded-xl mb-6">
+            {['all', 'income', 'expense'].map((option) => (
+              <button
+                key={option}
+                type="button"
+                onClick={() => setFilter(option)}
+                className={`relative cursor-pointer transition-colors rounded-lg px-4 py-2 capitalize ${
+                  filter === option ? 'text-slate-950 font-semibold' : 'text-slate-400 hover:text-white'
+                }`}
+              >
+                <span className="relative z-10">
+                  {option === 'all' ? t.filterAll : option === 'income' ? t.income : t.expenses}
+                </span>
+                {filter === option && (
+                  <motion.span
+                    layoutId="activeFilter"
+                    transition={{ type: 'spring', stiffness: 380, damping: 30 }}
+                    className={`absolute inset-0 ${currentTheme.filterPill} rounded-lg z-0`}
+                  />
+                )}
+              </button>
+            ))}
             <button
               type="button"
-              onClick={() => handleDelete(transaction.id)}
-              className="text-slate-400 hover:text-red-400"
-              aria-label={`Delete ${transaction.text}`}
+              onClick={handleExportCSV}
+              className="px-3.5 py-2 rounded-xl text-xs font-semibold bg-white/10 hover:bg-white/20 text-white border border-white/10 transition-all cursor-pointer"
             >
-              <Trash2 className="w-5 h-5" />
+              {t.exportCsv}
             </button>
-          </motion.div>
-        ))}
-        </AnimatePresence>
-       <CashFlowChart income={totalIncome} expense={totalExpenses} symbol={currency} />
-      </div>
+          </div>
+
+          <div className="space-y-3">
+            <AnimatePresence mode="popLayout">
+              {filteredTransactions.map((transaction) => (
+                <motion.div
+                  key={transaction.id}
+                  layout
+                  initial={{ opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, scale: 0.95 }}
+                  className="flex items-center justify-between bg-white/5 backdrop-blur-md border border-white/10 rounded-xl px-5 py-4"
+                >
+                  <div>
+                    <p className="font-semibold">{transaction.text}</p>
+                    <p className={transaction.type === 'income' ? 'text-emerald-400' : 'text-red-400'}>
+                      {transaction.type === 'income' ? '+' : '-'}{currency}{transaction.amount.toFixed(2)}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => handleDelete(transaction.id)}
+                    className="text-slate-400 hover:text-red-400"
+                    aria-label={`Delete ${transaction.text}`}
+                  >
+                    <Trash2 className="w-5 h-5" />
+                  </button>
+                </motion.div>
+              ))}
+            </AnimatePresence>
+          </div>
+        </>
+      )}
     </section>
   )
 }
